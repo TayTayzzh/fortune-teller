@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵签 · 运势占卜</title>
+<style>
+/* ══════════════════════════════════════════
+   BASE
+   ══════════════════════════════════════════ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: #1a0f0a;
+  background-image:
+    radial-gradient(ellipse at 15% 25%, rgba(139,0,0,0.10) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 75%, rgba(218,165,32,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(139,69,19,0.03) 0%, transparent 70%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'KaiTi', 'STKaiti', '楷体', 'SimSun', '宋体', serif;
+  padding: 20px;
+}
+
+.container {
+  width: 800px;
+  max-width: 100%;
+  position: relative;
+}
+
+/* ══════════════════════════════════════════
+   MAIN CARD
+   ══════════════════════════════════════════ */
+.main-card {
+  background: linear-gradient(180deg, #fdf8ee 0%, #f5ead0 100%);
+  border: 3px solid #8B4513;
+  border-radius: 8px;
+  padding: 36px 32px 32px;
+  position: relative;
+  box-shadow:
+    0 0 0 1px #d4a01e,
+    0 0 0 5px rgba(139,69,19,0.25),
+    0 8px 32px rgba(0,0,0,0.5);
+  overflow: visible;
+}
+
+/* Corner ornament — top-left */
+.main-card::before {
+  content: '◇';
+  position: absolute;
+  top: -14px; left: -14px;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  color: #d4a01e; font-size: 18px;
+  background: #1a0f0a;
+  border: 2px solid #8B4513;
+  border-radius: 50%;
+  z-index: 2;
+}
+.main-card::after {
+  content: '◇';
+  position: absolute;
+  bottom: -14px; right: -14px;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  color: #d4a01e; font-size: 18px;
+  background: #1a0f0a;
+  border: 2px solid #8B4513;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+/* ══════════════════════════════════════════
+   HEADER
+   ══════════════════════════════════════════ */
+.header {
+  text-align: center;
+  margin-bottom: 22px;
+  position: relative;
+}
+
+/* Ornate divider */
+.header-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.header-divider .line {
+  flex: 1;
+  max-width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #8B4513, transparent);
+}
+.header-divider .diamond { color: #d4a01e; font-size: 10px; }
+
+.header h1 {
+  font-size: 30px;
+  color: #8B0000;
+  font-weight: normal;
+  letter-spacing: 8px;
+  text-shadow: 1px 1px 0 rgba(212,160,30,0.25);
+}
+.header .sub {
+  color: #8B4513;
+  font-size: 13px;
+  letter-spacing: 4px;
+  margin-top: 2px;
+  opacity: 0.55;
+}
+
+/* ══════════════════════════════════════════
+   CATEGORY SELECTOR
+   ══════════════════════════════════════════ */
+.selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.sel-btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-family: 'KaiTi', serif;
+  letter-spacing: 2px;
+  color: #6B3A1A;
+  background: transparent;
+  border: 1px solid rgba(139,69,19,0.2);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.sel-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  border-radius: 50%;
+  background: rgba(139,0,0,0.08);
+  transform: translate(-50%,-50%);
+  transition: width 0.3s, height 0.3s;
+}
+.sel-btn:hover::after { width: 120px; height: 120px; }
+.sel-btn:hover { border-color: rgba(139,69,19,0.4); }
+.sel-btn.active {
+  color: #8B0000;
+  font-weight: bold;
+  background: rgba(139,0,0,0.05);
+  border-color: #8B0000;
+  box-shadow: 0 0 0 1px rgba(139,0,0,0.12);
+}
+
+/* ══════════════════════════════════════════
+   CYLINDER
+   ══════════════════════════════════════════ */
+.cylinder-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 0;
+}
+
+.cylinder-wrap {
+  position: relative;
+  cursor: pointer;
+  padding: 18px 24px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Click ripple */
+.cylinder-wrap .ripple {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  border: 2px solid #d4a01e;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  opacity: 0;
+}
+.cylinder-wrap .ripple.active {
+  animation: rippleOut 0.7s ease forwards;
+}
+@keyframes rippleOut {
+  0%   { width: 0; height: 0; opacity: 0.6; }
+  100% { width: 260px; height: 260px; opacity: 0; }
+}
+
+/* Glow behind cylinder */
+.cylinder-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 140px; height: 140px;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(218,165,32,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  transition: all 0.4s;
+}
+.cylinder-wrap:hover .cylinder-glow {
+  width: 170px; height: 170px;
+  background: radial-gradient(circle, rgba(218,165,32,0.12) 0%, transparent 70%);
+}
+
+/* shimmer overlay on hover */
+.cylinder-wrap:hover .cyl-shimmer { opacity: 0.6; }
+
+.cyl-shimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+@keyframes shimmerMove {
+  0%   { left: -60%; }
+  100% { left: 110%; }
+}
+.cylinder-wrap.shaking .cyl-shimmer {
+  opacity: 0.5;
+  animation: shimmerMove 0.5s ease 0.1s 2;
+}
+
+.cylinder {
+  width: 100px;
+  height: 180px;
+  position: relative;
+  transition: transform 0.15s;
+}
+
+/* Click press feedback */
+.cylinder-wrap:active .cylinder {
+  transform: scale(0.94);
+}
+
+.cyl-rim {
+  width: calc(100% + 10px);
+  height: 12px;
+  margin-left: -5px;
+  background: linear-gradient(180deg, #d4a01e, #b8860b, #8B6914, #b8860b);
+  border-radius: 3px 3px 1px 1px;
+  border: 1px solid #6B4F10;
+  position: relative;
+  z-index: 2;
+}
+
+.cyl-body {
+  width: 100%;
+  height: 160px;
+  background: linear-gradient(135deg, #5A0000 0%, #990000 20%, #CC0000 40%, #FF3333 48%, #CC0000 56%, #990000 72%, #5A0000 100%);
+  border-radius: 2px 2px 8px 8px;
+  position: relative;
+  border: 2px solid #3A0000;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+  overflow: hidden;
+}
+
+/* Gold bands */
+.cyl-body::before {
+  content: '';
+  position: absolute;
+  top: 10px; left: -2px;
+  width: calc(100% + 4px); height: 5px;
+  background: linear-gradient(90deg, #6B4F10, #d4a01e, #FFD700, #d4a01e, #6B4F10);
+  border-radius: 2px;
+}
+.cyl-body::after {
+  content: '';
+  position: absolute;
+  bottom: 14px; left: -2px;
+  width: calc(100% + 4px); height: 5px;
+  background: linear-gradient(90deg, #6B4F10, #d4a01e, #FFD700, #d4a01e, #6B4F10);
+  border-radius: 2px;
+}
+
+.cyl-char {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: rgba(255,215,0,0.3);
+  font-size: 46px;
+  letter-spacing: 0;
+  text-shadow: 0 0 10px rgba(255,215,0,0.1);
+  font-weight: bold;
+}
+
+/* Sticks */
+.sticks {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76px;
+  height: 110px;
+  pointer-events: none;
+  z-index: 1;
+}
+.stick {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 5px;
+  height: 90px;
+  background: linear-gradient(180deg, #f5e6c8 0%, #d4b896 30%, #c4a882 50%, #d4b896 70%, #f5e6c8 100%);
+  border-radius: 2px 2px 1px 1px;
+  transform-origin: bottom center;
+  box-shadow: 0 0 2px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+.stick::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 5px;
+  background: linear-gradient(180deg, #FFD700, #d4a01e);
+  border-radius: 50%;
+}
+
+.stick:nth-child(1)  { transform: translateX(-50%) rotate(-15deg); height: 80px; }
+.stick:nth-child(2)  { transform: translateX(-50%) rotate(-9deg);  height: 93px; }
+.stick:nth-child(3)  { transform: translateX(-50%) rotate(-4deg);  height: 100px; }
+.stick:nth-child(4)  { transform: translateX(-50%) rotate(1deg);   height: 95px; }
+.stick:nth-child(5)  { transform: translateX(-50%) rotate(6deg);   height: 88px; }
+.stick:nth-child(6)  { transform: translateX(-50%) rotate(11deg);  height: 92px; }
+.stick:nth-child(7)  { transform: translateX(-50%) rotate(-18deg); height: 76px; }
+.stick:nth-child(8)  { transform: translateX(-50%) rotate(-6deg);  height: 97px; }
+.stick:nth-child(9)  { transform: translateX(-50%) rotate(4deg);   height: 85px; }
+.stick:nth-child(10) { transform: translateX(-50%) rotate(14deg);  height: 90px; }
+
+.cylinder-wrap .hint {
+  text-align: center;
+  margin-top: 8px;
+  color: #8B4513;
+  font-size: 14px;
+  letter-spacing: 2px;
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+.cylinder-wrap:hover .hint { opacity: 0.85; }
+.cylinder-wrap.disabled { cursor: default; pointer-events: none; }
+.cylinder-wrap.disabled .hint { opacity: 0.25; }
+
+/* Shake animation with easing */
+@keyframes shakeHard {
+  0%   { transform: rotate(0deg); }
+  8%   { transform: rotate(-8deg); }
+  18%  { transform: rotate(7deg); }
+  28%  { transform: rotate(-6deg); }
+  38%  { transform: rotate(6deg); }
+  50%  { transform: rotate(-4deg); }
+  62%  { transform: rotate(3deg); }
+  76%  { transform: rotate(-2deg); }
+  88%  { transform: rotate(1deg); }
+  100% { transform: rotate(0deg); }
+}
+.cylinder.shaking { animation: shakeHard 0.7s cubic-bezier(.36,.07,.19,.97); }
+
+/* Stick fly animations */
+@keyframes stickFly1 {
+  0%   { transform: translateX(-50%) rotate(0deg) translateY(0); opacity: 1; }
+  30%  { transform: translateX(-50%) rotate(10deg) translateY(-40px); opacity: 1; }
+  100% { transform: translateX(-50%) rotate(25deg) translateY(-170px); opacity: 0; }
+}
+@keyframes stickFly2 {
+  0%   { transform: translateX(-50%) rotate(-4deg) translateY(0); opacity: 1; }
+  30%  { transform: translateX(-50%) rotate(5deg) translateY(-50px); opacity: 1; }
+  100% { transform: translateX(-50%) rotate(18deg) translateY(-150px); opacity: 0; }
+}
+@keyframes stickFly3 {
+  0%   { transform: translateX(-50%) rotate(7deg) translateY(0); opacity: 1; }
+  30%  { transform: translateX(-50%) rotate(16deg) translateY(-60px); opacity: 1; }
+  100% { transform: translateX(-50%) rotate(30deg) translateY(-200px); opacity: 0; }
+}
+.stick.flya { animation: stickFly1 0.65s ease forwards; }
+.stick.flyb { animation: stickFly2 0.65s ease forwards; }
+.stick.flyc { animation: stickFly3 0.65s ease forwards; }
+
+/* ══════════════════════════════════════════
+   GLOW BURST (mid-transition effect)
+   ══════════════════════════════════════════ */
+.burst {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 20px; height: 20px;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+}
+.burst.active {
+  animation: burstOut 0.8s ease forwards;
+}
+@keyframes burstOut {
+  0%   { width: 10px; height: 10px; opacity: 0.5;
+         box-shadow: 0 0 5px #d4a01e, 0 0 10px #FFD700; }
+  40%  { width: 120px; height: 120px; opacity: 0.4;
+         box-shadow: 0 0 30px #d4a01e, 0 0 60px #FFD700, 0 0 90px rgba(218,165,32,0.3); }
+  100% { width: 200px; height: 200px; opacity: 0;
+         box-shadow: 0 0 10px #d4a01e, 0 0 30px rgba(218,165,32,0.1); }
+}
+
+/* Sparkle particles */
+@keyframes sparkle {
+  0%   { opacity: 1; transform: translate(0,0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+}
+.sparkle-container {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.spark {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: #FFD700;
+  opacity: 0;
+}
+.spark.active {
+  animation: sparkle 0.7s ease forwards;
+}
+
+/* ══════════════════════════════════════════
+   FORTUNE CARD
+   ══════════════════════════════════════════ */
+.fortune-card {
+  display: none;
+  margin: 8px auto 0;
+  width: 500px;
+  max-width: 100%;
+  position: relative;
+}
+.fortune-card.show { display: block; }
+
+/* Multi-stage card entrance */
+@keyframes cardGlowIn {
+  0%   { opacity: 0; box-shadow: 0 0 0 transparent; }
+  40%  { opacity: 0.6; box-shadow: 0 0 40px rgba(218,165,32,0.3), 0 0 80px rgba(218,165,32,0.1); }
+  100% { opacity: 1; box-shadow: 0 4px 20px rgba(139,0,0,0.25), 0 2px 8px rgba(0,0,0,0.2); }
+}
+@keyframes cardSlideUp {
+  0%   { opacity: 0; transform: translateY(40px) scale(0.92); }
+  60%  { transform: translateY(-6px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fortune-card.show .card-frame {
+  animation: cardGlowIn 0.5s ease forwards, cardSlideUp 0.6s cubic-bezier(.34,1.56,.64,1) 0.15s both;
+}
+
+/* Card frame — gold/red border */
+.card-frame {
+  position: relative;
+  padding: 14px;
+  background: linear-gradient(135deg, #6B0000 0%, #d4a01e 25%, #8B6914 45%, #d4a01e 65%, #8B0000 100%);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(139,0,0,0.25), 0 2px 8px rgba(0,0,0,0.2);
+  opacity: 0;
+}
+
+/* 回纹 border pattern on frame */
+.card-frame::before {
+  content: '';
+  position: absolute;
+  top: 4px; left: 4px;
+  right: 4px; bottom: 4px;
+  border: 2px solid rgba(255,215,0,0.25);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Card inner */
+.card-inner {
+  position: relative;
+  background: linear-gradient(180deg, #fffcf0 0%, #fdf3d6 50%, #f8e8c0 100%);
+  border-radius: 5px;
+  padding: 32px 28px 26px;
+  overflow: hidden;
+  min-height: 370px;
+}
+
+/* Corner ornaments on inner card */
+.card-corner {
+  position: absolute;
+  width: 26px; height: 26px;
+  z-index: 2;
+  pointer-events: none;
+}
+.card-corner.tl { top: 10px; left: 10px; border-top: 2px solid rgba(139,0,0,0.25); border-left: 2px solid rgba(139,0,0,0.25); border-radius: 2px 0 0 0; }
+.card-corner.tr { top: 10px; right: 10px; border-top: 2px solid rgba(139,0,0,0.25); border-right: 2px solid rgba(139,0,0,0.25); border-radius: 0 2px 0 0; }
+.card-corner.bl { bottom: 10px; left: 10px; border-bottom: 2px solid rgba(139,0,0,0.25); border-left: 2px solid rgba(139,0,0,0.25); border-radius: 0 0 0 2px; }
+.card-corner.br { bottom: 10px; right: 10px; border-bottom: 2px solid rgba(139,0,0,0.25); border-right: 2px solid rgba(139,0,0,0.25); border-radius: 0 0 2px 0; }
+
+/* Small inner decorative diamond at each corner */
+.card-corner::after {
+  content: '◆';
+  position: absolute;
+  font-size: 6px;
+  color: rgba(139,0,0,0.2);
+}
+.card-corner.tl::after { top: -3px; left: -3px; }
+.card-corner.tr::after { top: -3px; right: -3px; }
+.card-corner.bl::after { bottom: -3px; left: -3px; }
+.card-corner.br::after { bottom: -3px; right: -3px; }
+
+/* ══════════════════════════════════════════
+   CARD DECORATIONS (SVG elements)
+   ══════════════════════════════════════════ */
+.card-dragon, .card-phoenix {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.06;
+}
+.card-dragon { bottom: -5px; left: -5px; width: 160px; }
+.card-phoenix { top: -5px; right: -5px; width: 130px; }
+
+.card-cloud {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.04;
+}
+.card-cloud svg { width: 100%; height: 100%; }
+.card-cloud.c1 { top: 15px; left: 8%; width: 90px; }
+.card-cloud.c2 { bottom: 25px; right: 5%; width: 70px; }
+.card-cloud.c3 { top: 42%; right: 3%; width: 55px; }
+.card-cloud.c4 { bottom: 40%; left: 3%; width: 50px; }
+
+/* ══════════════════════════════════════════
+   CARD CONTENT (animating in)
+   ══════════════════════════════════════════ */
+.card-content {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+}
+
+/* Content items fade in staggered */
+.card-content > * {
+  opacity: 0;
+  animation: contentIn 0.45s ease forwards;
+}
+.card-category    { animation-delay: 0.10s; }
+.card-level       { animation-delay: 0.20s; }
+.card-stick-id    { animation-delay: 0.25s; }
+.card-title       { animation-delay: 0.30s; }
+.card-divider-wrap { animation-delay: 0.35s; }
+.card-poem        { animation-delay: 0.40s; }
+.card-interp      { animation-delay: 0.50s; }
+.btn-redraw       { animation-delay: 0.55s; }
+
+@keyframes contentIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-category {
+  font-size: 12px;
+  color: rgba(139,69,19,0.45);
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+
+.card-level {
+  display: inline-block;
+  padding: 4px 18px;
+  border-radius: 2px;
+  font-size: 19px;
+  letter-spacing: 3px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  position: relative;
+}
+.lv-best  { background: linear-gradient(135deg, #6B0000, #CC0000); color: #FFD700; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+.lv-good  { background: linear-gradient(135deg, #CC0000, #E05555); color: #FFEC9E; }
+.lv-ok    { background: linear-gradient(135deg, #7A3B10, #B8860B); color: #f5e6c8; }
+.lv-low   { background: linear-gradient(135deg, #3A3A3A, #666); color: #ccc; }
+
+.card-stick-id {
+  font-size: 12px;
+  color: rgba(139,69,19,0.4);
+  margin-bottom: 3px;
+}
+.card-title {
+  font-size: 26px;
+  color: #8B0000;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+  position: relative;
+  display: inline-block;
+}
+.card-title::after {
+  content: '';
+  display: block;
+  width: 50%;
+  height: 1px;
+  margin: 3px auto 0;
+  background: linear-gradient(90deg, transparent, rgba(212,160,30,0.4), transparent);
+}
+
+.card-divider-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 10px;
+}
+.card-divider-wrap .line {
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(139,69,19,0.2));
+}
+.card-divider-wrap .line:last-child {
+  background: linear-gradient(90deg, rgba(139,69,19,0.2), transparent);
+}
+.card-divider-wrap .orn {
+  color: rgba(139,0,0,0.25);
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.card-poem {
+  font-size: 16px;
+  line-height: 2.1;
+  color: #2C1810;
+  margin-bottom: 12px;
+  padding: 8px 16px;
+  background: rgba(139,69,19,0.03);
+  border-left: 2px solid rgba(212,160,30,0.2);
+  border-radius: 0 4px 4px 0;
+  font-style: italic;
+}
+
+.card-interp {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #5C3A1E;
+  padding: 10px 16px;
+  background: rgba(139,0,0,0.02);
+  border-radius: 4px;
+  border: 1px solid rgba(139,0,0,0.06);
+}
+
+/* Seal stamp */
+.card-seal {
+  position: absolute;
+  bottom: 14px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid #CC0000;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #CC0000;
+  font-weight: bold;
+  letter-spacing: 0;
+  font-family: 'KaiTi', serif;
+  transform: rotate(10deg);
+  opacity: 0;
+  z-index: 4;
+  animation: stampAnim 0.5s 0.65s ease forwards;
+}
+@keyframes stampAnim {
+  from { opacity: 0; transform: rotate(10deg) scale(0.3); }
+  40%  { opacity: 0.9; transform: rotate(12deg) scale(1.1); }
+  100% { opacity: 0.6; transform: rotate(10deg) scale(1); }
+}
+
+/* Redraw button */
+.btn-redraw {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 7px 24px;
+  background: linear-gradient(135deg, #8B0000, #CC0000);
+  color: #FFD700;
+  border: none;
+  border-radius: 3px;
+  font-size: 14px;
+  font-family: 'KaiTi', serif;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-redraw:hover {
+  background: linear-gradient(135deg, #CC0000, #FF3333);
+  box-shadow: 0 2px 10px rgba(204,0,0,0.35);
+  transform: translateY(-1px);
+}
+.btn-redraw:active {
+  transform: scale(0.96);
+}
+
+/* ══════════════════════════════════════════
+   FOOTER
+   ══════════════════════════════════════════ */
+.footer {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 11px;
+  color: rgba(139,69,19,0.3);
+  letter-spacing: 2px;
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════ */
+@media (max-width: 600px) {
+  body { padding: 10px; align-items: flex-start; padding-top: 14px; }
+  .main-card { padding: 18px 12px 18px; }
+  .main-card::before, .main-card::after { display: none; }
+  .header h1 { font-size: 24px; letter-spacing: 4px; }
+  .sel-btn { font-size: 12px; padding: 5px 10px; }
+  .cylinder { width: 84px; height: 150px; }
+  .cyl-body { height: 135px; }
+  .sticks { width: 64px; height: 92px; }
+  .stick { width: 4px; height: 74px; }
+  .fortune-card { width: 100%; }
+  .card-inner { padding: 22px 14px 20px; min-height: 300px; }
+  .card-poem { font-size: 14px; padding: 8px 12px; }
+  .card-title { font-size: 22px; }
+  .card-dragon, .card-phoenix { opacity: 0.04; }
+  .card-dragon { width: 110px; }
+  .card-phoenix { width: 90px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SVG DEFINITIONS (used on card)
+     ═══════════════════════════════════════════════ -->
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Cloud shape -->
+    <path id="svgCloud" d="M20,30 Q15,18 26,16 Q30,6 44,8 Q52,2 64,7 Q74,3 80,13 Q92,10 90,26 Q94,34 82,36 L22,36 Q10,36 20,30Z" />
+
+    <!-- Simplified Dragon (side profile) -->
+    <g id="svgDragon">
+      <!-- Body curve -->
+      <path d="M8,48 C8,48 12,40 18,36 C24,32 28,38 34,34 C40,30 36,22 46,24 C56,26 52,38 62,36 C72,34 68,44 78,42 C88,40 86,50 92,48
+               M18,36 C18,36 14,28 20,24 C26,20 30,26 34,26
+               M46,24 C46,24 50,16 56,14 C62,12 60,20 64,22
+               M62,36 C62,36 66,28 72,26 C78,24 76,32 78,34"
+            fill="none" stroke="#8B0000" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- Head -->
+      <path d="M8,48 C8,48 4,44 2,40 C0,36 4,34 8,36 C12,38 10,42 8,48Z" fill="#8B0000" opacity="0.3"/>
+      <!-- Horn -->
+      <path d="M6,38 C6,38 8,30 12,28 C14,27 12,32 10,34" fill="none" stroke="#8B0000" stroke-width="0.8"/>
+      <!-- Eye -->
+      <circle cx="7" cy="40" r="1.2" fill="#8B0000"/>
+      <!-- Claw marks -->
+      <path d="M24,32 L22,28 M26,30 L26,26 M28,32 L30,28" fill="none" stroke="#8B0000" stroke-width="0.6" stroke-linecap="round"/>
+      <!-- Scales dots -->
+      <circle cx="30" cy="30" r="0.5" fill="#8B0000" opacity="0.2"/>
+      <circle cx="38" cy="28" r="0.5" fill="#8B0000" opacity="0.2"/>
+      <circle cx="42" cy="32" r="0.5" fill="#8B0000" opacity="0.2"/>
+      <circle cx="54" cy="30" r="0.5" fill="#8B0000" opacity="0.2"/>
+      <circle cx="58" cy="34" r="0.5" fill="#8B0000" opacity="0.2"/>
+      <circle cx="70" cy="38" r="0.5" fill="#8B0000" opacity="0.2"/>
+      <!-- Flame pearl -->
+      <circle cx="36" cy="20" r="3" fill="none" stroke="#d4a01e" stroke-width="0.6" opacity="0.4"/>
+      <circle cx="36" cy="20" r="1.5" fill="#d4a01e" opacity="0.15"/>
+    </g>
+
+    <!-- Simplified Phoenix (in flight) -->
+    <g id="svgPhoenix">
+      <!-- Body and neck -->
+      <path d="M22,36 C22,36 18,28 24,22 C30,16 36,20 40,24 C44,28 42,34 38,38 C34,42 28,42 22,36Z"
+            fill="none" stroke="#8B0000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Head -->
+      <path d="M24,22 C24,22 22,16 26,14 C30,12 28,18 26,20" fill="none" stroke="#8B0000" stroke-width="0.8"/>
+      <!-- Crest -->
+      <path d="M26,14 C26,14 28,10 32,8 C30,10 28,12 28,14" fill="none" stroke="#d4a01e" stroke-width="0.6"/>
+      <!-- Eye -->
+      <circle cx="26" cy="18" r="1" fill="#8B0000"/>
+      <!-- Wing top -->
+      <path d="M30,24 C30,24 38,14 48,12 C58,10 56,16 50,20 C44,24 38,26 38,26" fill="none" stroke="#8B0000" stroke-width="0.8" stroke-linecap="round"/>
+      <!-- Wing feathers -->
+      <path d="M38,22 C38,22 46,16 54,14 C62,12 60,18 54,20" fill="none" stroke="#8B0000" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
+      <path d="M36,26 C36,26 48,20 58,18 C68,16 64,22 56,24" fill="none" stroke="#8B0000" stroke-width="0.5" stroke-linecap="round" opacity="0.4"/>
+      <!-- Tail flow -->
+      <path d="M38,38 C38,38 44,44 48,48 C52,52 50,46 54,44 C58,42 56,48 60,50 C64,52 62,46 66,44 C70,42 68,48 72,50"
+            fill="none" stroke="#8B0000" stroke-width="0.7" stroke-linecap="round" opacity="0.5"/>
+      <!-- Tail detailed feathers -->
+      <path d="M40,40 C40,40 46,46 50,50 C54,54 52,48 56,46" fill="none" stroke="#d4a01e" stroke-width="0.4" stroke-linecap="round" opacity="0.3"/>
+      <path d="M42,38 C42,38 50,44 56,48 C62,52 58,44 64,42" fill="none" stroke="#d4a01e" stroke-width="0.4" stroke-linecap="round" opacity="0.3"/>
+    </g>
+
+    <!-- 回纹 pattern tile -->
+    <pattern id="meander" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M2,2 h12 v12 h-12 v-10 h8 v6 h-4" fill="none" stroke="#8B0000" stroke-width="0.5" opacity="0.15"/>
+    </pattern>
+  </defs>
+</svg>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE
+     ═══════════════════════════════════════════════ -->
+<div class="container">
+  <div class="main-card">
+
+    <!-- Header -->
+    <div class="header">
+      <h1>灵 签 占 卜</h1>
+      <div class="sub">— 心 诚 则 灵 · 默 念 所 求 —</div>
+      <div class="header-divider">
+        <span class="line"></span>
+        <span class="diamond">◇</span>
+        <span class="line"></span>
+      </div>
+    </div>
+
+    <!-- Category Selector -->
+    <div class="selector" id="categorySelector">
+      <button class="sel-btn active" data-cat="career">🏮 事业</button>
+      <button class="sel-btn" data-cat="love">❤ 爱情</button>
+      <button class="sel-btn" data-cat="wealth">💰 财运</button>
+      <button class="sel-btn" data-cat="family">🏠 家庭</button>
+      <button class="sel-btn" data-cat="health">🍃 健康</button>
+      <button class="sel-btn" data-cat="study">📖 学业</button>
+      <button class="sel-btn" data-cat="friendship">🤝 友情</button>
+    </div>
+
+    <!-- Cylinder Area -->
+    <div class="cylinder-area">
+      <div class="cylinder-wrap" id="cylinderWrap">
+        <!-- Ripple & glow effects -->
+        <div class="ripple" id="ripple"></div>
+        <div class="cylinder-glow"></div>
+        <div class="cyl-shimmer"></div>
+        <div class="burst" id="burst"></div>
+        <div class="sparkle-container" id="sparkleContainer"></div>
+
+        <div class="cylinder" id="cylinder">
+          <div class="cyl-rim"></div>
+          <div class="cyl-body">
+            <span class="cyl-char">签</span>
+          </div>
+          <div class="sticks" id="sticksContainer">
+            <div class="stick"></div><div class="stick"></div>
+            <div class="stick"></div><div class="stick"></div>
+            <div class="stick"></div><div class="stick"></div>
+            <div class="stick"></div><div class="stick"></div>
+            <div class="stick"></div><div class="stick"></div>
+          </div>
+        </div>
+        <div class="hint">☯ 点击摇签 · 心诚则灵</div>
+      </div>
+
+      <!-- Fortune Card -->
+      <div class="fortune-card" id="fortuneCard">
+        <div class="card-frame" id="cardFrame">
+          <div class="card-inner" id="cardInner">
+            <!-- Corner ornaments -->
+            <div class="card-corner tl"></div>
+            <div class="card-corner tr"></div>
+            <div class="card-corner bl"></div>
+            <div class="card-corner br"></div>
+
+            <!-- SVG decorations -->
+            <svg class="card-dragon" viewBox="0 0 100 55"><use href="#svgDragon" /></svg>
+            <svg class="card-phoenix" viewBox="0 0 90 55"><use href="#svgPhoenix" /></svg>
+
+            <!-- Clouds -->
+            <div class="card-cloud c1"><svg viewBox="0 0 100 40"><use href="#svgCloud" /></svg></div>
+            <div class="card-cloud c2"><svg viewBox="0 0 100 40"><use href="#svgCloud" /></svg></div>
+            <div class="card-cloud c3"><svg viewBox="0 0 100 40"><use href="#svgCloud" /></svg></div>
+            <div class="card-cloud c4"><svg viewBox="0 0 100 40"><use href="#svgCloud" /></svg></div>
+
+            <!-- Content -->
+            <div class="card-content" id="cardContent">
+              <div class="card-category" id="cardCategory"></div>
+              <div class="card-level" id="cardLevel"></div>
+              <div class="card-stick-id" id="cardStickId"></div>
+              <div class="card-title" id="cardTitle"></div>
+              <div class="card-divider-wrap">
+                <span class="line"></span>
+                <span class="orn">✦</span>
+                <span class="line"></span>
+              </div>
+              <div class="card-poem" id="cardPoem"></div>
+              <div class="card-interp" id="cardInterp"></div>
+              <button class="btn-redraw" onclick="drawFortune()">再 占 一 次</button>
+            </div>
+
+            <div class="card-seal" id="cardSeal">占</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">— 仅供娱乐 · 心诚则灵 · 勿占不敬 —</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  FORTUNE DATA — 7 categories × 6 entries
+// ═══════════════════════════════════════════════
+const FORTUNES = {
+  career: [
+    { level: '上上签', cls: 'lv-best',  title: '鹏程万里',
+      poem: ['鲲鹏展翅九万里，','扶摇直上破长风。','莫道前程无限远，','功成名就指日中。'],
+      interp: '事业运极旺，宜大胆进取。有晋升或重大突破之象，尤其利于创业、跳槽、谈判。把握眼前机会，必有所成。' },
+    { level: '上上签', cls: 'lv-best',  title: '金榜题名',
+      poem: ['十年寒窗无人问，','一举成名天下知。','宝剑锋从磨砺出，','梅花香自苦寒来。'],
+      interp: '之前的积累即将爆发，考核、面试、评审皆大吉。你的努力没有白费，很快就会看到回报。' },
+    { level: '上签',   cls: 'lv-good',  title: '步步高升',
+      poem: ['春来桃李自芬芳，','雨过青山草木香。','莫愁前路多艰险，','自有贵人指方向。'],
+      interp: '事业稳步上升，虽有小阻，但得贵人扶持。多与前辈、领导沟通，机会就在其中。利于合作。' },
+    { level: '上签',   cls: 'lv-good',  title: '百尺竿头',
+      poem: ['百尺竿头须进步，','十方世界是全身。','但将勤恳为根本，','自有天公不负人。'],
+      interp: '需要更进一步的努力，不可满足现状。勤恳务实将带来长远回报，切忌投机取巧。' },
+    { level: '中签',   cls: 'lv-ok',    title: '韬光养晦',
+      poem: ['山重水复疑无路，','柳暗花明又一村。','但行好事莫问卜，','自有天公作主张。'],
+      interp: '目前事业上有些阻滞，但不必焦虑。不宜强行突破，宜积累、学习、等待。转机就在不远处。' },
+    { level: '下签',   cls: 'lv-low',   title: '守正待时',
+      poem: ['船到江心遇逆风，','前路茫茫雾蒙蒙。','此时且把帆收住，','莫向前行撞险峰。'],
+      interp: '事业运低迷，宜守不宜攻。暂停扩张、投资、跳槽等重大决策。谨慎行事，以稳为主。' },
+  ],
+  love: [
+    { level: '上上签', cls: 'lv-best',  title: '天赐良缘',
+      poem: ['云开见日月初圆，','万里鹏程在眼前。','金玉良缘天注定，','两情相悦共百年。'],
+      interp: '爱情运极佳！单身者将遇命定之人；已有伴侣者感情升温，有婚嫁之象。主动出击，莫失良机。' },
+    { level: '上上签', cls: 'lv-best',  title: '比翼双飞',
+      poem: ['在天愿作比翼鸟，','在地愿为连理枝。','天长地久有时尽，','此情绵绵无绝期。'],
+      interp: '感情深厚，两心相印。无论是热恋还是已婚，都将进入更甜蜜的阶段。' },
+    { level: '上签',   cls: 'lv-good',  title: '花好月圆',
+      poem: ['春风得意马蹄疾，','一日看尽长安花。','若是良缘来相遇，','莫负青春好年华。'],
+      interp: '桃花运旺，有机会遇到志趣相投的人。但需擦亮眼睛，莫被表面迷惑。' },
+    { level: '中签',   cls: 'lv-ok',    title: '静待花开',
+      poem: ['月有阴晴圆缺时，','人有悲欢离合期。','莫因一时不如意，','错过来日好时机。'],
+      interp: '感情上可能有些波折或空窗，不必着急。缘分强求不来，先完善自己。' },
+    { level: '中签',   cls: 'lv-ok',    title: '修心养性',
+      poem: ['世事如棋局局新，','输赢胜负岂由人。','随缘自得心安处，','便是人间快活身。'],
+      interp: '感情中需多些包容和理解。避免因小事争执，退一步海阔天空。' },
+    { level: '下签',   cls: 'lv-low',   title: '谨言慎行',
+      poem: ['小人当道是非多，','口舌争讼奈若何。','退一步时天地阔，','忍三分处自平和。'],
+      interp: '感情易生口角，需克制情绪。不要因一时冲动说出伤人的话。冷静沟通才是解决之道。' },
+  ],
+  wealth: [
+    { level: '上上签', cls: 'lv-best',  title: '金玉满堂',
+      poem: ['财源滚滚如江水，','金玉满堂福自归。','正路求财财更旺，','良心做事天不亏。'],
+      interp: '财运亨通！正财偏财皆有收获。投资、经商、合作皆大吉。但切记取之有道，不可贪心。' },
+    { level: '上签',   cls: 'lv-good',  title: '日进斗金',
+      poem: ['春种一粒粟，','秋收万颗子。','但存善念在，','富贵自然来。'],
+      interp: '财运渐旺，之前的投入开始产生回报。宜稳健理财，适合长期投资。' },
+    { level: '上签',   cls: 'lv-good',  title: '财源广进',
+      poem: ['东西南北四方财，','诚信经营门自开。','广结善缘人脉旺，','财源滚滚八方来。'],
+      interp: '人脉带来财路。多社交、多合作，你的诚信会吸引贵人。适合拓展业务和市场。' },
+    { level: '中签',   cls: 'lv-ok',    title: '开源节流',
+      poem: ['宝剑锋从磨砺出，','梅花香自苦寒来。','千锤百炼成钢后，','锋芒毕露耀九垓。'],
+      interp: '财运平稳，但需精打细算。不宜大额投资或冲动消费。多学习理财知识。' },
+    { level: '中签',   cls: 'lv-ok',    title: '细水长流',
+      poem: ['行路难兮行路难，','多歧路兮心不安。','若得明灯照前路，','何惧风雨与险滩。'],
+      interp: '财运一般，避免高风险投资。健康就是最大的财富，不要为了赚钱透支身体。' },
+    { level: '下签',   cls: 'lv-low',   title: '持重守成',
+      poem: ['狂风暴雨打花枝，','叶落飘零又一池。','莫道春色已去远，','须知否极泰来时。'],
+      interp: '财运低迷，不宜投资、借贷、担保。控制开支，守好现有资产。熬过这段就是转机。' },
+  ],
+  family: [
+    { level: '上上签', cls: 'lv-best',  title: '阖家安康',
+      poem: ['家和万事皆兴旺，','福寿绵长乐未央。','老幼安康天伦乐，','岁岁年年保安康。'],
+      interp: '家运昌隆，福气满门。家庭和睦、长辈健康、子女顺遂。宜多陪伴家人，共享天伦。' },
+    { level: '上签',   cls: 'lv-good',  title: '家运亨通',
+      poem: ['花开富贵满庭芳，','金玉满堂福寿长。','家中和气生百福，','门前绿柳又春阳。'],
+      interp: '家庭运势上升，喜事将近。可能有乔迁、添丁、升学等喜讯。家和万事兴。' },
+    { level: '上签',   cls: 'lv-good',  title: '子孙兴旺',
+      poem: ['祖德留芳泽后人，','子孙贤孝福满门。','勤耕苦读传家久，','忠厚善良世世存。'],
+      interp: '子女运佳，学业事业皆有成。家风淳厚是家族兴旺的根本。' },
+    { level: '中签',   cls: 'lv-ok',    title: '以和为贵',
+      poem: ['月有阴晴圆缺时，','人有悲欢离合期。','莫因小事伤和气，','且把宽心对故知。'],
+      interp: '家庭成员间可能有些小摩擦，多些包容和理解。亲情可贵，退一步海阔天空。' },
+    { level: '中签',   cls: 'lv-ok',    title: '敦亲睦邻',
+      poem: ['门庭冷落车马稀，','世事炎凉各自知。','待到来年春暖日，','花开依旧满东篱。'],
+      interp: '家人各自忙碌，聚少离多。主动组织家庭活动，拉近彼此距离。' },
+    { level: '下签',   cls: 'lv-low',   title: '忍让为先',
+      poem: ['人心叵测似深渊，','轻信他人易受牵。','凡事三思方为上，','谨慎能保百年安。'],
+      interp: '家庭中可能有矛盾需要处理。保持冷静，不要被情绪左右。耐心沟通胜过争执。' },
+  ],
+  health: [
+    { level: '上上签', cls: 'lv-best',  title: '寿比南山',
+      poem: ['身似青松立雪中，','心若明月照长空。','气顺神安百病去，','福寿双全乐融融。'],
+      interp: '健康状况极佳！阳气充沛，免疫力强。继续保持良好生活习惯。' },
+    { level: '上签',   cls: 'lv-good',  title: '身心安康',
+      poem: ['青山不老春常在，','绿水长流福自来。','身心安康即为福，','平安喜乐胜蓬莱。'],
+      interp: '身心和谐，健康无忧。适合开始新的运动或养生计划。情绪稳定，精神饱满。' },
+    { level: '上签',   cls: 'lv-good',  title: '福寿绵长',
+      poem: ['采菊东篱下，','悠然见南山。','心安身自健，','何必问神仙。'],
+      interp: '身体状态良好，心态平和是健康的关键。坚持适度运动，注意饮食规律。' },
+    { level: '中签',   cls: 'lv-ok',    title: '调养生息',
+      poem: ['病树前头万木春，','沉舟侧畔千帆过。','莫因小恙生烦恼，','且放宽心自调和。'],
+      interp: '可能有小病小痛或亚健康状态。注意休息，调节作息，及时检查。无大碍。' },
+    { level: '中签',   cls: 'lv-ok',    title: '静心养气',
+      poem: ['浮云蔽日暂朦胧，','守得云开见彩虹。','身心但得常清净，','便是人间不老翁。'],
+      interp: '精神状态需要注意，压力偏大可能导致失眠或焦虑。适当放松，给自己放个假。' },
+    { level: '下签',   cls: 'lv-low',   title: '谨慎调护',
+      poem: ['疾风知劲草，','岁寒见松柏。','莫待病来方知悔，','平日养生最上策。'],
+      interp: '健康运势偏低，需注意预防。定期体检，不要透支身体。有旧疾者需格外小心。' },
+  ],
+  study: [
+    { level: '上上签', cls: 'lv-best',  title: '独占鳌头',
+      poem: ['一轮明月照寒窗，','十年苦读在书房。','今朝若得春风便，','直上青云步玉堂。'],
+      interp: '学业运极旺！考试、升学、答辩皆大吉。之前的努力将在此时结出硕果。' },
+    { level: '上上签', cls: 'lv-best',  title: '学富五车',
+      poem: ['读书破万卷，','下笔如有神。','胸中有丘壑，','何愁不成功。'],
+      interp: '学习能力极强，状态在线。适合深入研究、攻坚克难。各科皆有出色表现。' },
+    { level: '上签',   cls: 'lv-good',  title: '勤能补拙',
+      poem: ['宝剑锋从磨砺出，','梅花香自苦寒来。','千锤百炼成钢后，','锋芒毕露耀九垓。'],
+      interp: '只要肯下功夫，没有攻克不了的难题。你的勤奋会得到回报，成绩稳步提升。' },
+    { level: '中签',   cls: 'lv-ok',    title: '循序渐进',
+      poem: ['山重水复疑无路，','柳暗花明又一村。','但行好事莫问卜，','自有天公作主张。'],
+      interp: '学习上遇到瓶颈是正常的。不要急躁，调整方法，寻求师长指点。' },
+    { level: '中签',   cls: 'lv-ok',    title: '温故知新',
+      poem: ['学而时习之，','不亦说乎。','温故而知新，','可以为师矣。'],
+      interp: '基础不牢需补漏，不要好高骛远。回归课本，夯实知识点。查漏补缺是当前要务。' },
+    { level: '下签',   cls: 'lv-low',   title: '静心潜修',
+      poem: ['浮云蔽日暂朦胧，','守得云开见彩虹。','凡事莫争强出头，','静待时机自然通。'],
+      interp: '专注力不足，容易被外界干扰。先调整心态，排除杂念。欲速则不达。' },
+  ],
+  friendship: [
+    { level: '上上签', cls: 'lv-best',  title: '四海皆友',
+      poem: ['海内存知己，','天涯若比邻。','以诚相待处，','处处有知音。'],
+      interp: '贵人运极佳！将结识志同道合的新朋友，或与故友重逢。真诚待人者，人恒敬之。' },
+    { level: '上上签', cls: 'lv-best',  title: '肝胆相照',
+      poem: ['君有青松志，','我有白云心。','肝胆长相照，','岁月可知音。'],
+      interp: '朋友之间信任深厚，遇到困难时会有朋友主动相助。珍惜那些不离不弃的人。' },
+    { level: '上签',   cls: 'lv-good',  title: '高朋满座',
+      poem: ['有朋自远方来，','不亦乐乎。','谈笑有鸿儒，','往来无白丁。'],
+      interp: '社交运旺，聚会、活动增多。你的魅力吸引着志趣相投的人，扩大人脉网的好时机。' },
+    { level: '中签',   cls: 'lv-ok',    title: '君子之交',
+      poem: ['人生得一知己足矣，','斯世当以同怀视之。','知音少，弦断有谁听，','但存真心自可期。'],
+      interp: '朋友不在多，贵在知心。也许觉得孤单，但真正的友谊需要时间沉淀。' },
+    { level: '中签',   cls: 'lv-ok',    title: '和而不同',
+      poem: ['君子和而不同，','小人同而不和。','求同存异处，','友谊自长久。'],
+      interp: '朋友间有分歧很正常，尊重彼此的差异才能走得更远。不要在小事上计较。' },
+    { level: '下签',   cls: 'lv-low',   title: '谨防小人',
+      poem: ['人心叵测似深渊，','轻信他人易受牵。','凡事三思方为上，','谨慎能保百年安。'],
+      interp: '交友需谨慎，擦亮眼睛。可能有损友或利用你的人。不轻信承诺，日久见人心。' },
+  ],
+};
+
+const CAT_LABELS = {
+  career: '🏮 事业运势', love: '❤ 爱情运势', wealth: '💰 财运运势',
+  family: '🏠 家庭运势', health: '🍃 健康运势',
+  study: '📖 学业运势', friendship: '🤝 友情运势',
+};
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let currentCategory = 'career';
+let isDrawing = false;
+
+// ═══════════════════════════════════════════════
+//  CATEGORY SELECTOR
+// ═══════════════════════════════════════════════
+document.querySelectorAll('.sel-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    currentCategory = this.dataset.cat;
+    document.getElementById('fortuneCard').classList.remove('show');
+  });
+});
+
+// ═══════════════════════════════════════════════
+//  SPARKLE PARTICLES
+// ═══════════════════════════════════════════════
+function spawnSparkles() {
+  const container = document.getElementById('sparkleContainer');
+  container.innerHTML = '';
+  const colors = ['#FFD700','#FFA500','#FFEC9E','#FF6347'];
+  for (let i = 0; i < 14; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'spark';
+    const angle = (i / 14) * Math.PI * 2;
+    const dist = 40 + Math.random() * 70;
+    sp.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    sp.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    sp.style.background = colors[Math.floor(Math.random() * colors.length)];
+    sp.style.width = (2 + Math.random() * 4) + 'px';
+    sp.style.height = sp.style.width;
+    sp.style.left = '0';
+    sp.style.top = '0';
+    sp.style.animationDelay = (Math.random() * 0.2) + 's';
+    container.appendChild(sp);
+    requestAnimationFrame(() => sp.classList.add('active'));
+  }
+  setTimeout(() => container.innerHTML = '', 1000);
+}
+
+// ═══════════════════════════════════════════════
+//  DRAW FORTUNE
+// ═══════════════════════════════════════════════
+function drawFortune() {
+  if (isDrawing) return;
+  isDrawing = true;
+
+  const wrap = document.getElementById('cylinderWrap');
+  const cyl = document.getElementById('cylinder');
+  const sticks = document.querySelectorAll('.stick');
+  const card = document.getElementById('fortuneCard');
+  const ripple = document.getElementById('ripple');
+
+  // Hide previous card
+  card.classList.remove('show');
+
+  // Reset sticks
+  sticks.forEach(s => { s.className = 'stick'; s.style.opacity = '1'; });
+
+  // Ripple effect on click
+  ripple.classList.remove('active');
+  void ripple.offsetWidth;
+  ripple.classList.add('active');
+
+  // Pick flying stick & style
+  const flyIdx = Math.floor(Math.random() * sticks.length);
+  const variants = ['flya', 'flyb', 'flyc'];
+  const chosenFly = variants[Math.floor(Math.random() * variants.length)];
+
+  // Shake
+  cyl.classList.remove('shaking');
+  void cyl.offsetWidth;
+  cyl.classList.add('shaking');
+
+  wrap.classList.add('disabled');
+
+  // Mid-shake: fly stick
+  setTimeout(() => {
+    sticks.forEach((s, i) => {
+      if (i === flyIdx) s.classList.add(chosenFly);
+    });
+  }, 260);
+
+  // Burst + sparkles
+  setTimeout(() => {
+    const burst = document.getElementById('burst');
+    burst.classList.remove('active');
+    void burst.offsetWidth;
+    burst.classList.add('active');
+    spawnSparkles();
+  }, 900);
+
+  // Show card
+  setTimeout(() => {
+    showFortuneResult();
+    cyl.classList.remove('shaking');
+    wrap.classList.remove('disabled');
+    isDrawing = false;
+  }, 1200);
+}
+
+// ═══════════════════════════════════════════════
+//  SHOW RESULT
+// ═══════════════════════════════════════════════
+function showFortuneResult() {
+  const pool = FORTUNES[currentCategory];
+  const idx = Math.floor(Math.random() * pool.length);
+  const f = pool[idx];
+
+  const card = document.getElementById('fortuneCard');
+
+  document.getElementById('cardCategory').textContent = CAT_LABELS[currentCategory];
+  document.getElementById('cardLevel').className = 'card-level ' + f.cls;
+  document.getElementById('cardLevel').textContent = f.level;
+  document.getElementById('cardStickId').textContent = '第 ' + (idx + 1) + ' 签 · ' + f.title;
+  document.getElementById('cardTitle').textContent = f.title;
+  document.getElementById('cardPoem').innerHTML = f.poem.join('<br>');
+  document.getElementById('cardInterp').textContent = f.interp;
+
+  // Re-trigger seal
+  const seal = document.getElementById('cardSeal');
+  seal.style.animation = 'none';
+  void seal.offsetWidth;
+  seal.style.animation = 'stampAnim 0.5s 0.65s ease forwards';
+
+  // Re-trigger content animation
+  const content = document.querySelectorAll('.card-content > *');
+  content.forEach(el => {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+
+  // Show card
+  card.classList.remove('show');
+  void card.offsetWidth;
+  card.classList.add('show');
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+document.getElementById('cylinderWrap').addEventListener('click', drawFortune);
+</script>
+</body>
+</html>
